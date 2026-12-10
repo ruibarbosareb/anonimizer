@@ -12,7 +12,8 @@ python -m nuitka --standalone --assume-yes-for-downloads --enable-plugin=tk-inte
   --include-package=pt_core_news_sm --include-package-data=pt_core_news_sm `
   --include-distribution-metadata=spacy --include-distribution-metadata=pt_core_news_sm `
   --include-data-dir=assets=assets --windows-icon-from-ico=assets/icon.ico `
-  --output-dir=dist --output-filename=Rebortec --windows-console-mode=disable -m anonimizer
+  --output-dir=dist --output-filename=Rebortec --windows-console-mode=disable anonimizer/__main__.py
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $dest = Get-ChildItem -Path dist -Directory | Where-Object { $_.Name -like "*.dist" } | Select-Object -First 1
 if ($null -eq $dest) {

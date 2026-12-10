@@ -14,7 +14,7 @@ if [ "$(uname)" = "Darwin" ]; then
 fi
 
 # shellcheck disable=SC2086
-python3 -m nuitka $args -m anonimizer
+python3 -m nuitka $args anonimizer/__main__.py
 
 if [ "$(uname)" = "Darwin" ]; then
   if [ -d dist/Rebortec.app ]; then
