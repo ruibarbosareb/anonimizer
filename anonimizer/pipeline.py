@@ -112,7 +112,7 @@ def run_batch(paths, output_dir: Path, enabled: set, on_item=None, cancel=None) 
             on_item(index, total, source, result)
     warning = ""
     if model_missing() and enabled & {"pessoa", "local", "organizacao"}:
-        warning = "Nomes e locais não foram revistos: falta o modelo de português."
+        warning = "Nomes e locais não foram revistos: falta um modelo de língua."
     batch = BatchResult(files=results, output_dir=output_dir, cancelled=cancelled, warning=warning)
     _write_summary(batch)
     return batch

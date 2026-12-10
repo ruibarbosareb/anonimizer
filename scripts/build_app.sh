@@ -21,6 +21,7 @@ fi
 if [ "${SKIP_PIP:-}" != "1" ]; then
   "$py" -m pip install -r requirements.txt pyinstaller
   "$py" -m spacy download pt_core_news_sm
+  "$py" -m spacy download en_core_web_sm
 fi
 
 sep=":"
@@ -38,8 +39,9 @@ name="Rebortec anonymizer"
   --hidden-import spacy --hidden-import fitz --hidden-import PIL \
   --hidden-import openpyxl --hidden-import pytesseract \
   --collect-all spacy --collect-all thinc --collect-all blis \
-  --collect-all pt_core_news_sm \
-  --copy-metadata spacy --copy-metadata thinc --copy-metadata pt_core_news_sm \
+  --collect-all pt_core_news_sm --collect-all en_core_web_sm \
+  --copy-metadata spacy --copy-metadata thinc \
+  --copy-metadata pt_core_news_sm --copy-metadata en_core_web_sm \
   anonimizer/__main__.py
 
 if [ "$(uname)" = "Darwin" ]; then

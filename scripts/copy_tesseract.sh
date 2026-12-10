@@ -16,9 +16,11 @@ data="$prefix/share/tessdata"
 if [ ! -f "$data/por.traineddata" ] && [ -f /opt/homebrew/share/tessdata/por.traineddata ]; then
   data="/opt/homebrew/share/tessdata"
 fi
-if [ -f "$data/por.traineddata" ]; then
-  cp "$data/por.traineddata" "$dest/tessdata/"
-fi
+for lang in por eng; do
+  if [ -f "$data/$lang.traineddata" ]; then
+    cp "$data/$lang.traineddata" "$dest/tessdata/"
+  fi
+done
 
 if [ "$(uname)" != "Darwin" ]; then
   exit 0

@@ -65,9 +65,24 @@ def test_numero_normal_fica():
     assert anonymize("total 42 unidades", {"nif", "telefone", "cartao"}) == "total 42 unidades"
 
 
+def test_outros_idiomas():
+    text = (
+        "John Smith, María García, calle Mayor 12, +44 20 7946 0958, "
+        "DE89 3704 0044 0532 0130 00, SW1A 1AA, Baker Street"
+    )
+    result = anonymize(text, {"pessoa", "morada", "telefone", "iban", "codigo_postal"})
+    for raw in ("John Smith", "María García", "Mayor", "+44", "DE89", "SW1A", "Baker"):
+        assert raw not in result
+    assert "[PESSOA]" in result
+    assert "[MORADA]" in result
+    assert "[TELEFONE]" in result
+    assert "[IBAN]" in result
+    assert "[CODIGO_POSTAL]" in result
+
+
 def test_celula_excel_mista(tmp_path):
     assert anonymize_cell("Ana Costa ana@example.com total 42", {"email", "pessoa"}) == (
-        "Ana Costa [EMAIL] total 42"
+        "[PESSOA] [EMAIL] total 42"
     )
     book = Workbook()
     sheet = book.active
@@ -81,7 +96,7 @@ def test_celula_excel_mista(tmp_path):
     preview = tmp_path / "folha.anon.txt"
     process_xlsx(path, {".xlsx": out, ".txt": preview}, {"email", "nif", "pessoa"})
     again = __import__("openpyxl").load_workbook(out)
-    assert again.active["A1"].value == "Ana Costa [EMAIL] total 42"
+    assert again.active["A1"].value == "[PESSOA] [EMAIL] total 42"
     assert again.active["B1"].value == "[NIF]"
     assert again.active["C1"].value == 42
     again.close()

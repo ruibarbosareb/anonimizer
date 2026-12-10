@@ -11,10 +11,11 @@ Retirar estes identificadores não torna, por si, o documento anónimo no sentid
 ```sh
 python3 -m pip install -r requirements.txt
 python3 -m spacy download pt_core_news_sm
+python3 -m spacy download en_core_web_sm
 python3 -m anonimizer
 ```
 
-O Tesseract com o idioma `por` tem de estar instalado (`brew install tesseract-lang`, `apt install tesseract-ocr-por` ou o instalador do Windows). Sem ele, PDF com texto e folhas de cálculo funcionam; imagem e PDF digitalizado não.
+Nomes e locais usam português e inglês. Nomes próprios noutras línguas com alfabeto latino, telefones internacionais, IBAN e moradas também são apanhados. O Tesseract com `por` e `eng` tem de estar instalado (`brew install tesseract-lang`, `apt install tesseract-ocr-por tesseract-ocr-eng` ou o instalador do Windows). Sem ele, PDF com texto e folhas de cálculo funcionam; imagem e PDF digitalizado não.
 
 **Escolher ficheiros** ou **Escolher pasta**. A pasta entra com as subpastas. A saída fica em `anonimizado/`, ao lado, com a mesma estrutura. Durante o lote o botão passa a **Cancelar**.
 

@@ -90,21 +90,41 @@ _EMAIL = re.compile(
     r"(?i)(?<![\w.+-])[a-z0-9._%+\-]+@(?:[a-z0-9\-]+\.)+[a-z]{2,}\b"
 )
 _PHONE = re.compile(
-    r"(?<!\d)(?:\+351[\s.\-]?)?(?:9[1236](?:[\s.\-]?\d){7}|2(?:[\s.\-]?\d){8})(?!\d)"
+    r"(?<!\d)(?:"
+    r"\+351[\s.\-]?(?:9[1236](?:[\s.\-]?\d){7}|2(?:[\s.\-]?\d){8})"
+    r"|(?:9[1236](?:[\s.\-]?\d){7}|2(?:[\s.\-]?\d){8})"
+    r"|\+\d{1,3}(?:[\s.\-]?\d){7,14}"
+    r")(?!\d)"
 )
 _DIGITS_9 = re.compile(r"(?<!\d)(\d(?:[\s.]?\d){8})(?!\d)")
 _DIGITS_11 = re.compile(r"(?<!\d)(\d(?:[\s.]?\d){10})(?!\d)")
 _CC = re.compile(r"(?i)(?<![A-Z0-9])(\d{8})\s?(\d)\s?([A-Z]{2})(\d)(?![A-Z0-9])")
-_IBAN = re.compile(r"(?i)\bPT\s?\d{2}(?:\s?\d{4}){5}\s?\d\b")
+_IBAN_START = re.compile(r"(?i)(?<![A-Z0-9])([A-Z]{2})\s?(\d{2})")
 _CARD = re.compile(r"(?<!\d)(\d(?:[ -]?\d){12,18})(?!\d)")
 _IPV4 = re.compile(
     r"(?<!\d)(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)(?!\d)"
 )
 _IPV6 = re.compile(r"(?<![:\w])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![:\w])")
 _MAC = re.compile(r"(?i)\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b")
-_CP = re.compile(r"(?<!\d)\d{4}-\d{3}(?!\d)")
-_MORADA = re.compile(
-    r"(?i)\b(?:Rua|Avenida|Av\.|Travessa|Praça|Praca|Largo|Estrada)\s+\S[^\n,;]{1,78}"
+_CP = re.compile(
+    r"(?<!\d)\d{4}-\d{3}(?!\d)"
+    r"|(?i:\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b)"
+    r"|(?i:\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\s?\d[ABCEGHJ-NPRSTV-Z]\d\b)"
+    r"|\b\d{4}\s?[A-Z]{2}\b"
+    r"|\b\d{5}-\d{4}\b"
+)
+_STREET = (
+    r"Rua|Avenida|Av\.|Travessa|Praça|Praca|Largo|Estrada"
+    r"|Street|St\.|Avenue|Ave\.|Road|Rd\.|Lane|Drive|Boulevard|Blvd\.|Way|Court|Place"
+    r"|Calle|Paseo|Plaza|Carrer|Rue|Chemin|Impasse"
+    r"|Via|Piazza|Viale|Corso|Straße|Strasse|Str\.|Weg|Platz|Allee"
+)
+_MORADA_PREFIX = re.compile(
+    rf"(?i:\b(?:\d{{1,5}}[A-Za-z]?\s+)?(?:{_STREET})\s+\S[^\n,;]{{1,78}})"
+)
+_MORADA_SUFFIX = re.compile(
+    r"\b(?:[A-Z0-9][\w'.-]*\s+){1,3}"
+    r"(?:Street|Avenue|Road|Lane|Drive|Boulevard|Rue|Calle|Piazza|Platz|Straße|Strasse)\b"
 )
 _COORD = re.compile(
     r"(?<!\d)([+-]?(?:90(?:\.0+)?|[0-8]?\d\.\d{4,}))\s*[,;]\s*"
@@ -150,9 +170,26 @@ def cc_valido(number: str) -> bool:
     return _cc_check(compact[:-1]) == compact[-1]
 
 
+# Comprimentos oficiais do IBAN por país. O resto valida-se com o módulo 97.
+_IBAN_LENGTH = {
+    "AL": 28, "AD": 24, "AT": 20, "AZ": 28, "BH": 22, "BE": 16, "BA": 20, "BR": 29,
+    "BG": 22, "CR": 22, "HR": 21, "CY": 28, "CZ": 24, "DK": 18, "DO": 28, "EE": 20,
+    "FO": 18, "FI": 18, "FR": 27, "GE": 22, "DE": 22, "GI": 23, "GR": 27, "GL": 18,
+    "GT": 28, "HU": 28, "IS": 26, "IE": 22, "IL": 23, "IT": 27, "JO": 30, "KZ": 20,
+    "XK": 20, "KW": 30, "LV": 21, "LB": 28, "LI": 21, "LT": 20, "LU": 20, "MK": 19,
+    "MT": 31, "MR": 27, "MU": 30, "MC": 27, "MD": 24, "ME": 22, "NL": 18, "NO": 15,
+    "PK": 24, "PS": 29, "PL": 28, "PT": 25, "QA": 29, "RO": 24, "LC": 32, "SM": 27,
+    "ST": 25, "SA": 24, "RS": 22, "SC": 31, "SK": 24, "SI": 19, "ES": 24, "SE": 24,
+    "CH": 21, "TN": 24, "TR": 26, "AE": 23, "GB": 22, "VG": 24,
+}
+
+
 def iban_valido(number: str) -> bool:
     compact = re.sub(r"\s+", "", number).upper()
-    if not re.fullmatch(r"PT\d{23}", compact):
+    expected = _IBAN_LENGTH.get(compact[:2])
+    if expected is None or len(compact) != expected:
+        return False
+    if not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]+", compact):
         return False
     rearranged = compact[4:] + compact[:4]
     digits = "".join(str(ord(char) - 55) if char.isalpha() else char for char in rearranged)
@@ -206,7 +243,7 @@ def detect(text: str, enabled: frozenset | set | None = None) -> list[Hit]:
     if "codigo_postal" in kinds:
         found.extend(_spans(text, _CP, "codigo_postal"))
     if "morada" in kinds:
-        found.extend(_spans(text, _MORADA, "morada"))
+        found.extend(_morada_spans(text))
     if "coordenadas" in kinds:
         found.extend(_coord_spans(text))
     chosen = _resolve(found)
@@ -270,6 +307,18 @@ def _checked(text: str, pattern: re.Pattern, kind: str, valid) -> list[Hit]:
     return hits
 
 
+def _morada_spans(text: str) -> list[Hit]:
+    hits = []
+    for pattern in (_MORADA_PREFIX, _MORADA_SUFFIX):
+        for match in pattern.finditer(text):
+            end = match.end()
+            while end > match.start() and text[end - 1] in ".,;:":
+                end -= 1
+            if end > match.start():
+                hits.append(_hit(match.start(), end, "morada"))
+    return hits
+
+
 def _phones(text: str) -> list[Hit]:
     return [_hit(match.start(), match.end(), "telefone") for match in _PHONE.finditer(text)]
 
@@ -293,11 +342,27 @@ def _utente_spans(text: str) -> list[Hit]:
 
 
 def _iban_spans(text: str) -> list[Hit]:
-    return [
-        _hit(match.start(), match.end(), "iban")
-        for match in _IBAN.finditer(text)
-        if iban_valido(match.group(0))
-    ]
+    hits = []
+    for match in _IBAN_START.finditer(text):
+        expected = _IBAN_LENGTH.get(match.group(1).upper())
+        if expected is None:
+            continue
+        index = match.end()
+        remaining = expected - 4
+        while remaining and index < len(text):
+            char = text[index]
+            if char.isalnum():
+                remaining -= 1
+                index += 1
+            elif char == " " and index + 1 < len(text) and text[index + 1].isalnum():
+                index += 1
+            else:
+                break
+        if remaining:
+            continue
+        if iban_valido(text[match.start() : index]):
+            hits.append(_hit(match.start(), index, "iban"))
+    return hits
 
 
 def _ipv6_spans(text: str) -> list[Hit]:

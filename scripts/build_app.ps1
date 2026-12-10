@@ -5,6 +5,7 @@ Set-Location (Join-Path $PSScriptRoot "..")
 if ($env:SKIP_PIP -ne "1") {
   python -m pip install -r requirements.txt pyinstaller
   python -m spacy download pt_core_news_sm
+  python -m spacy download en_core_web_sm
 }
 
 python -m PyInstaller --noconfirm --clean --windowed --name "Rebortec anonymizer" `
@@ -14,8 +15,9 @@ python -m PyInstaller --noconfirm --clean --windowed --name "Rebortec anonymizer
   --hidden-import spacy --hidden-import fitz --hidden-import PIL `
   --hidden-import openpyxl --hidden-import pytesseract `
   --collect-all spacy --collect-all thinc --collect-all blis `
-  --collect-all pt_core_news_sm `
-  --copy-metadata spacy --copy-metadata thinc --copy-metadata pt_core_news_sm `
+  --collect-all pt_core_news_sm --collect-all en_core_web_sm `
+  --copy-metadata spacy --copy-metadata thinc `
+  --copy-metadata pt_core_news_sm --copy-metadata en_core_web_sm `
   anonimizer/__main__.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -31,10 +33,12 @@ if ($null -eq $tess) {
   $install = Split-Path $tess.Source -Parent
   Copy-Item (Join-Path $install "tesseract.exe") $dest -Force
   Get-ChildItem $install -Filter "*.dll" | Copy-Item -Destination $dest -Force
-  $trained = Join-Path $install "tessdata\por.traineddata"
   New-Item -ItemType Directory -Force -Path (Join-Path $dest "tessdata") | Out-Null
-  if (Test-Path $trained) {
-    Copy-Item $trained (Join-Path $dest "tessdata\por.traineddata") -Force
+  foreach ($lang in @("por", "eng")) {
+    $trained = Join-Path $install "tessdata\$lang.traineddata"
+    if (Test-Path $trained) {
+      Copy-Item $trained (Join-Path $dest "tessdata\$lang.traineddata") -Force
+    }
   }
 }
 

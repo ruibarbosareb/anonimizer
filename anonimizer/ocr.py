@@ -27,7 +27,7 @@ class Word:
 
 def read_image(image) -> tuple[str, list[Word], bool]:
     """Devolve texto, caixas e se a confiança média é baixa."""
-    data = _engine().image_to_data(image, lang="por", config=_config(), output_type=_output())
+    data = _engine().image_to_data(image, lang=_langs(), config=_config(), output_type=_output())
     return _assemble(data)
 
 
@@ -100,12 +100,28 @@ def _runs(path: str) -> bool:
     return result.returncode == 0
 
 
+def _langs() -> str:
+    present = _trained()
+    codes = [code for code in ("por", "eng") if code in present]
+    return "+".join(codes) if codes else "por"
+
+
 def _config() -> str:
     binary = _binary()
     tessdata = Path(binary).resolve().parent / "tessdata"
-    if (tessdata / "por.traineddata").is_file():
-        return f'--tessdata-dir "{tessdata}" -l por'
-    return "-l por"
+    if _trained(tessdata):
+        return f'--tessdata-dir "{tessdata}"'
+    return ""
+
+
+def _trained(directory: Path | None = None) -> set[str]:
+    if directory is None:
+        directory = Path(_binary()).resolve().parent / "tessdata"
+    return {
+        code
+        for code in ("por", "eng")
+        if (directory / f"{code}.traineddata").is_file()
+    }
 
 
 def _assemble(data: dict) -> tuple[str, list[Word], bool]:
