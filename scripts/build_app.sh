@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 if [ "${SKIP_PIP:-}" != "1" ]; then
-  python3 -m pip install -r requirements.txt nuitka
+  python3 -m pip install -r requirements.txt "nuitka>=2.4,<2.5"
   python3 -m spacy download pt_core_news_sm
 fi
 

@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 
 if ($env:SKIP_PIP -ne "1") {
-  python -m pip install -r requirements.txt nuitka
+  python -m pip install -r requirements.txt "nuitka>=2.4,<2.5"
   python -m spacy download pt_core_news_sm
 }
 
