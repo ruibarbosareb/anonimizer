@@ -1,0 +1,6 @@
+---
+description: Não usar o REA neste repositório
+alwaysApply: true
+---
+
+Neste repositório e nas builds, não uses o skill reverse-engineer-anything, o comando `rea`, nem descompiladores. A análise do código faz-se pelos ficheiros-fonte.

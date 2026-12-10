@@ -1,0 +1,5 @@
+pymupdf
+openpyxl
+Pillow
+pytesseract
+spacy>=3.7,<3.8
