@@ -7,12 +7,13 @@ if ($env:SKIP_PIP -ne "1") {
   python -m spacy download pt_core_news_sm
 }
 
-python -m nuitka --standalone --assume-yes-for-downloads --enable-plugin=tk-inter --msvc=latest `
+if (-not $env:NUMBER_OF_PROCESSORS) { $env:NUMBER_OF_PROCESSORS = "2" }
+python -m nuitka --standalone --assume-yes-for-downloads --enable-plugin=tk-inter --mingw64 --lto=no `
   --include-package=anonimizer --include-package=spacy --include-package-data=spacy `
   --include-package=pt_core_news_sm --include-package-data=pt_core_news_sm `
   --include-distribution-metadata=spacy --include-distribution-metadata=pt_core_news_sm `
   --include-data-dir=assets=assets --windows-icon-from-ico=assets/icon.ico `
-  --output-dir=dist --output-filename=Rebortec --windows-console-mode=disable anonimizer/__main__.py
+  --jobs=$env:NUMBER_OF_PROCESSORS --output-dir=dist --output-filename=Rebortec --windows-console-mode=disable anonimizer/__main__.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $dest = Get-ChildItem -Path dist -Directory | Where-Object { $_.Name -like "*.dist" } | Select-Object -First 1
