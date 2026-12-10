@@ -26,12 +26,12 @@ A versão compilada para macOS e Windows está em [github.com/ruibarbosareb/anon
 
 ## Compilar
 
-A compilação corre nesta máquina. No GitHub entra só o zip da release. Um executável por sistema, em pasta nativa, sem arquivo Python:
+A compilação corre nesta máquina. No GitHub entra só o zip da release.
 
 ```sh
 sh scripts/build_app.sh
 ```
 
-No Windows: `powershell -File scripts/build_app.ps1`. É preciso um compilador C. O script copia o Tesseract e o `por.traineddata` para junto da app, se existirem.
+No Windows: `powershell -File scripts/build_app.ps1`. O script copia o Tesseract e o `por.traineddata` para junto da app, se existirem.
 
 PyMuPDF está sob a licença AGPL.

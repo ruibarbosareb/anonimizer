@@ -1,33 +1,52 @@
 #!/bin/sh
-# Compila uma pasta nativa para o sistema atual. Não gera arquivo Python.
+# Gera a app do sistema atual.
 set -eu
 cd "$(dirname "$0")/.."
 
-if [ "${SKIP_PIP:-}" != "1" ]; then
-  python3 -m pip install -r requirements.txt "nuitka>=2.4,<2.5"
-  python3 -m spacy download pt_core_news_sm
+py=python3
+if [ "$(uname)" = "Darwin" ]; then
+  origin=$(python3 -c 'import sys; print(sys.base_prefix)' 2>/dev/null || true)
+  case "$origin" in
+    /Library/Developer/*|/Applications/Xcode*)
+      if [ -x /opt/homebrew/bin/python3.11 ]; then
+        py=/opt/homebrew/bin/python3.11
+      else
+        echo "O Python do macOS não serve. Instala com: brew install python@3.11 python-tk@3.11" >&2
+        exit 1
+      fi
+      ;;
+  esac
 fi
 
-jobs=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 2)
-# Só o código da app vai para C. As bibliotecas entram como estão, senão a compilação demora horas.
-args="--standalone --assume-yes-for-downloads --lto=no --jobs=$jobs --nofollow-imports --follow-import-to=anonimizer --enable-plugin=tk-inter --include-package=pt_core_news_sm --include-package-data=pt_core_news_sm --include-package-data=spacy --include-package-data=thinc --include-package-data=blis --include-distribution-metadata=spacy --include-distribution-metadata=thinc --include-distribution-metadata=pt_core_news_sm --include-data-dir=assets=assets --output-dir=dist --output-filename=Rebortec"
+if [ "${SKIP_PIP:-}" != "1" ]; then
+  "$py" -m pip install -r requirements.txt pyinstaller
+  "$py" -m spacy download pt_core_news_sm
+fi
+
+sep=":"
+icon=""
 if [ "$(uname)" = "Darwin" ]; then
-  args="$args --macos-create-app-bundle --macos-app-icon=assets/icon.icns --macos-app-name=Rebortec"
+  icon="--icon=assets/icon.icns --osx-bundle-identifier=com.rebortec.anonimizer"
 fi
 
 # shellcheck disable=SC2086
-python3 -m nuitka $args anonimizer/__main__.py
+"$py" -m PyInstaller --noconfirm --clean --windowed --name Rebortec \
+  --paths . $icon \
+  --add-data "assets${sep}assets" \
+  --collect-submodules anonimizer \
+  --hidden-import spacy --hidden-import fitz --hidden-import PIL \
+  --hidden-import openpyxl --hidden-import pytesseract \
+  --collect-all spacy --collect-all thinc --collect-all blis \
+  --collect-all pt_core_news_sm \
+  --copy-metadata spacy --copy-metadata thinc --copy-metadata pt_core_news_sm \
+  anonimizer/__main__.py
 
 if [ "$(uname)" = "Darwin" ]; then
-  if [ -d dist/Rebortec.app ]; then
-    app="dist/Rebortec.app"
-  else
-    app=$(find dist -maxdepth 1 -name '*.app' -type d | head -1)
-  fi
+  app="dist/Rebortec.app"
   dest="$app/Contents/MacOS"
 else
-  dest=$(find dist -maxdepth 1 -type d -name '*.dist' | head -1)
   app=""
+  dest="dist/Rebortec"
 fi
 sh scripts/copy_tesseract.sh "$dest"
 if [ "$(uname)" = "Darwin" ]; then
@@ -37,6 +56,6 @@ if [ "$(uname)" = "Darwin" ]; then
   echo "Pacote em dist/Rebortec-macos.zip"
 else
   rm -f dist/Rebortec-linux.tar.gz
-  tar -C dist -czf dist/Rebortec-linux.tar.gz "$(basename "$dest")"
+  tar -C dist -czf dist/Rebortec-linux.tar.gz Rebortec
   echo "Pacote em dist/Rebortec-linux.tar.gz"
 fi
