@@ -26,7 +26,7 @@ A versão compilada para macOS e Windows está em [github.com/ruibarbosareb/anon
 
 ## Compilar
 
-Um executável por sistema, em pasta nativa, sem arquivo Python:
+A compilação corre nesta máquina. No GitHub entra só o zip da release. Um executável por sistema, em pasta nativa, sem arquivo Python:
 
 ```sh
 sh scripts/build_app.sh
