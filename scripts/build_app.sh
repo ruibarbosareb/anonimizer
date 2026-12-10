@@ -9,7 +9,8 @@ if [ "${SKIP_PIP:-}" != "1" ]; then
 fi
 
 jobs=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 2)
-args="--standalone --assume-yes-for-downloads --lto=no --jobs=$jobs --enable-plugin=tk-inter --include-package=anonimizer --include-package=spacy --include-package-data=spacy --include-package=pt_core_news_sm --include-package-data=pt_core_news_sm --include-distribution-metadata=spacy --include-distribution-metadata=pt_core_news_sm --include-data-dir=assets=assets --output-dir=dist --output-filename=Rebortec"
+# Só o código da app vai para C. As bibliotecas entram como estão, senão a compilação demora horas.
+args="--standalone --assume-yes-for-downloads --lto=no --jobs=$jobs --nofollow-imports --follow-import-to=anonimizer --enable-plugin=tk-inter --include-package=pt_core_news_sm --include-package-data=pt_core_news_sm --include-package-data=spacy --include-package-data=thinc --include-package-data=blis --include-distribution-metadata=spacy --include-distribution-metadata=thinc --include-distribution-metadata=pt_core_news_sm --include-data-dir=assets=assets --output-dir=dist --output-filename=Rebortec"
 if [ "$(uname)" = "Darwin" ]; then
   args="$args --macos-create-app-bundle --macos-app-icon=assets/icon.icns --macos-app-name=Rebortec"
 fi

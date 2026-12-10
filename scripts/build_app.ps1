@@ -8,10 +8,12 @@ if ($env:SKIP_PIP -ne "1") {
 }
 
 if (-not $env:NUMBER_OF_PROCESSORS) { $env:NUMBER_OF_PROCESSORS = "2" }
-python -m nuitka --standalone --assume-yes-for-downloads --enable-plugin=tk-inter --mingw64 --lto=no `
-  --include-package=anonimizer --include-package=spacy --include-package-data=spacy `
+python -m nuitka --standalone --assume-yes-for-downloads --mingw64 --lto=no `
+  --nofollow-imports --follow-import-to=anonimizer --enable-plugin=tk-inter `
   --include-package=pt_core_news_sm --include-package-data=pt_core_news_sm `
-  --include-distribution-metadata=spacy --include-distribution-metadata=pt_core_news_sm `
+  --include-package-data=spacy --include-package-data=thinc --include-package-data=blis `
+  --include-distribution-metadata=spacy --include-distribution-metadata=thinc `
+  --include-distribution-metadata=pt_core_news_sm `
   --include-data-dir=assets=assets --windows-icon-from-ico=assets/icon.ico `
   --jobs=$env:NUMBER_OF_PROCESSORS --output-dir=dist --output-filename=Rebortec --windows-console-mode=disable anonimizer/__main__.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
