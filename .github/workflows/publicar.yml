@@ -74,6 +74,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -86,12 +88,4 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" dist/*.zip \
             --repo "${GITHUB_REPOSITORY}" \
             --title "${GITHUB_REF_NAME}" \
-            --notes "$(cat <<'EOF'
-Aplicação para anonimizar PDF, imagem e Excel no próprio computador.
-
-- macOS: descompactar e abrir Rebortec. Na primeira abertura, se o sistema bloquear, usar Definições do Sistema > Privacidade e Segurança.
-- Windows: descompactar e abrir Rebortec.exe.
-
-O processamento dos ficheiros fica na máquina. Ao arrancar, a app só consulta este repositório para avisar se existe uma versão mais recente.
-EOF
-)"
+            --notes-file scripts/release-notes.txt
