@@ -1,4 +1,4 @@
-# Rebortec
+# Rebortec anonymizer
 
 App de secretária para Windows, macOS e Linux. Anonimiza PDF, imagem, Excel e CSV no próprio computador, antes de o texto ir para um modelo de linguagem. O original não é alterado.
 

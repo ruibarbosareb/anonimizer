@@ -7,7 +7,7 @@ if ($env:SKIP_PIP -ne "1") {
   python -m spacy download pt_core_news_sm
 }
 
-python -m PyInstaller --noconfirm --clean --windowed --name Rebortec `
+python -m PyInstaller --noconfirm --clean --windowed --name "Rebortec anonymizer" `
   --paths . --icon assets/icon.ico `
   --add-data "assets;assets" `
   --collect-submodules anonimizer `
@@ -19,7 +19,7 @@ python -m PyInstaller --noconfirm --clean --windowed --name Rebortec `
   anonimizer/__main__.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-$dest = Join-Path (Get-Location) "dist\Rebortec"
+$dest = Join-Path (Get-Location) "dist\Rebortec anonymizer"
 if (-not (Test-Path $dest)) {
   throw "A compilação não criou a pasta de saída."
 }
@@ -38,7 +38,7 @@ if ($null -eq $tess) {
   }
 }
 
-$zip = Join-Path (Get-Location) "dist\Rebortec-windows.zip"
+$zip = Join-Path (Get-Location) "dist\Rebortec-anonymizer-windows.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $dest -DestinationPath $zip
 Write-Host "Pacote em $zip"

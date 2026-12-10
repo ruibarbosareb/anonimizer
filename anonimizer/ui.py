@@ -51,7 +51,7 @@ _FILETYPES = (
 class App:
     def __init__(self) -> None:
         self.root = tk.Tk()
-        self.root.title("Rebortec")
+        self.root.title("Rebortec anonymizer")
         self.root.configure(bg=PAPER)
         self.root.minsize(760, 560)
         self.root.geometry("880x640")

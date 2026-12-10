@@ -29,8 +29,9 @@ if [ "$(uname)" = "Darwin" ]; then
   icon="--icon=assets/icon.icns --osx-bundle-identifier=com.rebortec.anonimizer"
 fi
 
+name="Rebortec anonymizer"
 # shellcheck disable=SC2086
-"$py" -m PyInstaller --noconfirm --clean --windowed --name Rebortec \
+"$py" -m PyInstaller --noconfirm --clean --windowed --name "$name" \
   --paths . $icon \
   --add-data "assets${sep}assets" \
   --collect-submodules anonimizer \
@@ -42,20 +43,20 @@ fi
   anonimizer/__main__.py
 
 if [ "$(uname)" = "Darwin" ]; then
-  app="dist/Rebortec.app"
+  app="dist/$name.app"
   dest="$app/Contents/MacOS"
 else
   app=""
-  dest="dist/Rebortec"
+  dest="dist/$name"
 fi
 sh scripts/copy_tesseract.sh "$dest"
 if [ "$(uname)" = "Darwin" ]; then
   codesign --force --deep --sign - "$app" || true
-  rm -f dist/Rebortec-macos.zip
-  ditto -c -k --keepParent "$app" dist/Rebortec-macos.zip
-  echo "Pacote em dist/Rebortec-macos.zip"
+  rm -f dist/Rebortec-anonymizer-macos.zip
+  ditto -c -k --keepParent "$app" dist/Rebortec-anonymizer-macos.zip
+  echo "Pacote em dist/Rebortec-anonymizer-macos.zip"
 else
-  rm -f dist/Rebortec-linux.tar.gz
-  tar -C dist -czf dist/Rebortec-linux.tar.gz Rebortec
-  echo "Pacote em dist/Rebortec-linux.tar.gz"
+  rm -f dist/Rebortec-anonymizer-linux.tar.gz
+  tar -C dist -czf dist/Rebortec-anonymizer-linux.tar.gz "$name"
+  echo "Pacote em dist/Rebortec-anonymizer-linux.tar.gz"
 fi

@@ -1,6 +1,6 @@
 Aplicação para anonimizar PDF, imagem e Excel no próprio computador.
 
-- macOS: descompactar e abrir Rebortec. Na primeira abertura, se o sistema bloquear, usar Definições do Sistema, Privacidade e Segurança.
-- Windows: descompactar e abrir Rebortec.exe.
+- macOS: descompactar e abrir Rebortec anonymizer. Na primeira abertura, se o sistema bloquear, usar Definições do Sistema, Privacidade e Segurança.
+- Windows: descompactar e abrir Rebortec anonymizer.exe.
 
 O processamento dos ficheiros fica na máquina. Ao arrancar, a app só consulta este repositório para avisar se existe uma versão mais recente.

@@ -33,7 +33,7 @@ def _latest_tag() -> str | None:
         RELEASES_API,
         headers={
             "Accept": "application/vnd.github+json",
-            "User-Agent": "Rebortec",
+            "User-Agent": "Rebortec anonymizer",
         },
     )
     try:
